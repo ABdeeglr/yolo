@@ -1,16 +1,19 @@
 use terminal_size::{terminal_size, Width};
 use colored::*;
 
-
-
 fn main() {
-    let total_width = get_terminal_width();
-    let today_percent = 0.75;
-    // let week_pt = 0.30;
+    
+    let width = get_terminal_width();
+    create_message_and_progress_bar(width, 0.182, "* Hello *");
+    create_message_and_progress_bar(width, 0.293, "* World *");
+    create_message_and_progress_bar(width, 0.552, "* Fuck  *");
+    create_message_and_progress_bar(width, 0.721, "*   You *");
+}
 
+fn create_message_and_progress_bar(width:u32, percent:f64, label:&str) {
+    
     // Today Progress
-    let label = " * Today Progress *";
-    let percent_text = format!("{:.2}%", today_percent * 100.0); // For example: 75%
+    let percent_text = format!("{:.2}%", percent * 100.0); // For example: 75%
 
     // Calculate how much spaces non-progress-bar widget will use
     let label_len = label.chars().count() as u32;
@@ -18,8 +21,8 @@ fn main() {
     let chrome_len = label_len + 2 + percent_len;
 
     let desired_bar_width = 40;
-    let bar_width = if (chrome_len + desired_bar_width) > total_width {
-        total_width.saturating_sub(chrome_len)
+    let bar_width = if (chrome_len + desired_bar_width) > width {
+        width.saturating_sub(chrome_len)
     } else {
         desired_bar_width
     };
@@ -27,7 +30,7 @@ fn main() {
     if bar_width < 10 {
         println!("{}{}", label.green(), percent_text.yellow());
     } else {
-        let bar = cb(today_percent, bar_width);
+        let bar = cb(percent, bar_width);
         println!("{} {} {}", label.green(), bar, percent_text.yellow());
     }
     
