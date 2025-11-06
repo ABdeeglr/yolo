@@ -46,14 +46,14 @@ fn create_bar(percent: f64, width: u32) -> String {
     if (empty_width % 2) == 0 {
         let empty_char = " -";
         format!(
-            "[=>{}{}D",
+            "[=>{}{}|]",
             filled_char.repeat(filled_width as usize),
             empty_char.repeat((empty_width / 2) as usize)
         )
     } else {
         let empty_char = "- ";
         format!(
-            "[=>{} {}D",
+            "[=>{} {}|]",
             filled_char.repeat(filled_width as usize),
             empty_char.repeat((empty_width / 2) as usize)
         )
@@ -61,7 +61,7 @@ fn create_bar(percent: f64, width: u32) -> String {
 }
 
 fn get_terminal_width() -> u32 {
-    if let some((Width(w), _)) = terminal_size() {
+    if let Some((Width(w), _)) = terminal_size() {
         w as u32
     } else {
         80
