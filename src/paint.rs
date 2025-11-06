@@ -10,7 +10,7 @@ pub fn create_message_and_progress_bar(width:u32, percent:f64, label:&str) {
     let percent_len = percent_text.chars().count() as u32;
     let chrome_len = label_len + 2 + percent_len;
 
-    let desired_bar_width = 40;
+    let desired_bar_width = 80;
     let bar_width = if (chrome_len + desired_bar_width) > width {
         width.saturating_sub(chrome_len)
     } else {
