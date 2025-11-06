@@ -1,42 +1,74 @@
 use terminal_size::{terminal_size, Width};
 mod paint;
 use paint::create_message_and_progress_bar;
-// use clap::Parser;
+use clap::Parser;
 use chrono::{Datelike, Local, NaiveDate, Timelike};
+use colored::Colorize;
 
-/*
 #[derive(Parser, Debug)]
-#[command(Version, about, long_about = None)]
+#[command(version="0.1", about, long_about = None)]
 struct Args {
     /// Your birthday (Format: YYYY-MM-DD)
     #[arg(value_parser = parse_birthday)]
     birthday: NaiveDate,
 }
 
-fn parse_birthday(s:&str) -> Result<NaiveDate, String> {
+fn parse_birthday(s: &str) -> Result<NaiveDate, String> {
     NaiveDate::parse_from_str(s, "%Y-%m-%d")
-        .map_err(|_| format!("Format style error! Use YYYY-MM-DD"))
+        .map_err(|e| format!("日期格式无效 '{}': {}", s, e))
 }
-*/
+
 
 fn main() {
-
     let this_terminal_width:u32 = get_terminal_width();
+        
+    let args = Args::parse();
+    let birthday = args.birthday;
+    let now = Local::now();
+    let today = now.date_naive();
+    let total_days = (today - birthday).num_days();
+    let mut next_birthday = birthday.with_year(today.year());
+    
+    // 如果今年的生日已经过了，则计算明年的生日
+    if let Some(nbday) = next_birthday {
+        if nbday < today {
+             next_birthday = birthday.with_year(today.year() + 1);
+        }
+    } else {
+        // 处理闰年2月29日出生，但今年不是闰年的情况
+        // 简单处理：如果 `with_year` 失败，直接用下一年的
+        next_birthday = birthday.with_year(today.year() + 1);
+    }
 
-    // let args = Args::parser();
-    // let birthday = args.birthday;
-    //    let now = Local::now();
-    // let today = now.date_naive();
+    let days_until_birthday = if let Some(nbday) = next_birthday {
+        (nbday - today).num_days()
+    } else {
+        0
+    };
 
 
-    // Section B1
-    // let _total_days = (today - birthday).num_days();
+    println!(
+        " * 您已在地球上度过了 {} 天。",
+        total_days.to_string().bold().yellow()
+    );
+
+    if days_until_birthday == 0 {
+        println!("{}", "🎉🎉🎉 生 日 快 乐！🎉🎉🎉".bold().magenta());
+    } else {
+        println!(
+            " * 距离您的下一个生日还有 {} 天。",
+            days_until_birthday.to_string().bold().green()
+        );
+    }
+
+    
+    // Painting Area
 
     today_bar(this_terminal_width);
     week_bar(this_terminal_width);
     month_bar(this_terminal_width);
     year_bar(this_terminal_width);
-    zhong_bar(this_terminal_width);
+    zhong_bar(this_terminal_width, total_days);
 
 }
 
@@ -103,10 +135,8 @@ fn year_bar(width: u32) {
 // :可以用平均寿命作为上限做一个你什么时候死的进度条
 // 中！
 // 台中辣！
-fn zhong_bar(width: u32) {
-    let average_lifetime = 70.0;
-    let now = 26.6;
-
-    let percent = now / average_lifetime;
+fn zhong_bar(width: u32, total_days: i64) {
+    let average_lifetime = 25550.0;
+    let percent = total_days as f64 / average_lifetime;
     create_message_and_progress_bar(width, percent, "*中不中 *");   
 }
